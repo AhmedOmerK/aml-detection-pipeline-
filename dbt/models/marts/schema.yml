@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: transaction_velocity
+    description: Transactions where a user made 5+ purchases within any 10-minute window.
+    columns:
+      - name: transaction_id
+        tests: [not_null]
+      - name: txn_count_10min
+        tests: [not_null]
+
+  - name: user_avg_amount
+    description: Per-user average and stddev of transaction amounts.
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+      - name: avg_amount
+        tests: [not_null]
+
+  - name: fraud_signals
+    description: Union of all triggered fraud rules — one row per (transaction, rule).
+    columns:
+      - name: transaction_id
+        tests: [not_null]
+      - name: rule_triggered
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['velocity_5_in_10min', 'amount_3x_avg']
+      - name: risk_score
+        tests: [not_null]

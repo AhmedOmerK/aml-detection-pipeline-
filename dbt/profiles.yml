@@ -1,0 +1,12 @@
+aml_pipeline:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host:     "{{ env_var('AML_DB_HOST',     'localhost') }}"
+      port:     "{{ env_var('AML_DB_PORT',     '5432') | int }}"
+      user:     "{{ env_var('AML_DB_USER',     'aml_user') }}"
+      password: "{{ env_var('AML_DB_PASSWORD', 'aml_password') }}"
+      dbname:   "{{ env_var('AML_DB_NAME',     'aml_db') }}"
+      schema: public
+      threads: 4

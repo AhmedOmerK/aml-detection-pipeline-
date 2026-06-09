@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: aml
+    database: aml_db
+    schema: public
+    tables:
+      - name: transactions
+      - name: users
+      - name: merchants
+      - name: fraud_alerts
