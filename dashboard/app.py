@@ -10,15 +10,22 @@ st.set_page_config(
     layout="wide",
 )
 
-_password = os.getenv("AML_DB_PASSWORD")
-if not _password:
-    raise EnvironmentError("AML_DB_PASSWORD environment variable is not set.")
+def _get_cfg(key: str, fallback: str) -> str:
+    """Read from Streamlit secrets if available, else fall back to env var."""
+    try:
+        return st.secrets[key]
+    except (FileNotFoundError, KeyError):
+        return os.getenv(key, fallback)
 
-DB_URL = "postgresql+psycopg2://{user}:{password}@{host}:{port}/{dbname}".format(
-    host     = os.getenv("AML_DB_HOST",  "localhost"),
-    port     = os.getenv("AML_DB_PORT",  "5432"),
-    dbname   = os.getenv("AML_DB_NAME",  "aml_db"),
-    user     = os.getenv("AML_DB_USER",  "aml_user"),
+_password = _get_cfg("AML_DB_PASSWORD", "")
+if not _password:
+    raise EnvironmentError("AML_DB_PASSWORD is not set in secrets or environment.")
+
+DB_URL = "postgresql+psycopg2://{user}:{password}@{host}:{port}/{dbname}?sslmode=require".format(
+    host     = _get_cfg("AML_DB_HOST", "localhost"),
+    port     = _get_cfg("AML_DB_PORT", "5432"),
+    dbname   = _get_cfg("AML_DB_NAME", "neondb"),
+    user     = _get_cfg("AML_DB_USER", "neondb_owner"),
     password = _password,
 )
 
