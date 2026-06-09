@@ -6,7 +6,7 @@ A production-grade Anti-Money Laundering (AML) detection pipeline built with Pos
 
 ## Architecture
 
-```
+```text
 Kaggle CSV
     ↓
 Python (pandas chunking)
@@ -31,7 +31,7 @@ All services run in Docker.
 | Database | PostgreSQL 16 |
 | Containerization | Docker + Docker Compose |
 | Transformations | dbt (data build tool) |
-| Orchestration | Apache Airflow 2.9 |
+| Orchestration | Apache Airflow 2.9.3 |
 | Ingestion | Python + pandas |
 | EDA | Jupyter / JupyterLab |
 
@@ -48,7 +48,7 @@ All services run in Docker.
 
 ## Database Schema
 
-```
+```text
 users ──────────┐
                 ├──► transactions ──► fraud_alerts
 merchants ──────┘
@@ -92,14 +92,14 @@ The DAG runs: `ingest_transactions → dbt_run → dbt_test → populate_fraud_a
 
 ```bash
 pip install jupyterlab pandas matplotlib seaborn psycopg2-binary
-python -m jupyterlab notebooks/eda.ipynb
+jupyter lab
 ```
 
 ---
 
 ## Project Structure
 
-```
+```text
 aml-pipeline/
 ├── docker-compose.yml        # Postgres + Airflow containers
 ├── init.sql                  # DDL — 4 tables created on first Postgres start
