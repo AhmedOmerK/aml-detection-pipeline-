@@ -1,5 +1,7 @@
 # AML Detection Pipeline
 
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-Streamlit-FF4B4B?logo=streamlit)](https://mqkkwkqsoaetmpkebxbptq.streamlit.app)
+
 A production-grade Anti-Money Laundering (AML) detection pipeline built with PostgreSQL, dbt, Apache Airflow, and Python. Ingests real credit card transaction data, runs SQL-based fraud detection rules, and surfaces alerts for review.
 
 ---
