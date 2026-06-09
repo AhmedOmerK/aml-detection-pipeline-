@@ -17,6 +17,14 @@ models:
       - name: avg_amount
         tests: [not_null]
 
+  - name: high_risk_merchant
+    description: Transactions at online_retail, travel, or entertainment merchants exceeding 2x the category average amount.
+    columns:
+      - name: transaction_id
+        tests: [not_null]
+      - name: category
+        tests: [not_null]
+
   - name: fraud_signals
     description: Union of all triggered fraud rules — one row per (transaction, rule).
     columns:
@@ -26,6 +34,6 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: ['velocity_5_in_10min', 'amount_3x_avg']
+              values: ['velocity_5_in_10min', 'amount_3x_avg', 'high_risk_merchant']
       - name: risk_score
         tests: [not_null]
