@@ -39,12 +39,17 @@ RULE_LABELS_INV = {v: k for k, v in RULE_LABELS.items()}
 
 @st.cache_resource
 def get_engine():
-    return create_engine(DB_URL)
+    return create_engine(DB_URL, pool_pre_ping=True)
 
 def query(sql: str) -> pd.DataFrame:
     """Run a read-only SQL query and return results as a DataFrame."""
-    with get_engine().connect() as conn:
-        return pd.read_sql(sql, conn)
+    for attempt in range(3):
+        try:
+            with get_engine().connect() as conn:
+                return pd.read_sql(text(sql), conn)
+        except Exception as e:
+            if attempt == 2:
+                raise e
 
 def execute(sql: str, params: dict) -> None:
     """Execute a write SQL statement with named parameters."""
@@ -59,7 +64,7 @@ def fmt_in(values: list) -> str:
 with st.sidebar:
     st.title("Filters")
 
-    ts_range = query("SELECT MIN(timestamp)::date AS mn, MAX(timestamp)::date AS mx FROM transactions").iloc[0]
+    ts_range = query('SELECT MIN("timestamp")::date AS mn, MAX("timestamp")::date AS mx FROM transactions').iloc[0]
     date_from, date_to = st.date_input(
         "Date Range",
         value=(ts_range["mn"], ts_range["mx"]),
@@ -83,7 +88,7 @@ with st.sidebar:
 WHERE = f"""
     fa.rule_triggered IN {fmt_in(selected_rules)}
     AND fa.risk_score  >= {min_risk}
-    AND t.timestamp    BETWEEN '{date_from}' AND '{date_to} 23:59:59'
+    AND t."timestamp"  BETWEEN '{date_from}' AND '{date_to} 23:59:59'
     AND m.category     IN {fmt_in(selected_cats)}
 """
 
@@ -159,7 +164,7 @@ with col2:
 # ── Row 2: Daily Volume ───────────────────────────────────────────────────────
 st.subheader("Daily Alert Volume")
 daily = query(f"""
-    SELECT DATE_TRUNC('day', t.timestamp) AS day, COUNT(fa.alert_id) AS alert_count
+    SELECT DATE_TRUNC('day', t."timestamp") AS day, COUNT(fa.alert_id) AS alert_count
     {BASE_JOIN}
     WHERE {WHERE}
     GROUP BY 1
@@ -319,7 +324,7 @@ if selected_label != "— select a user —":
             fa.risk_score,
             t.amount,
             m.category,
-            t.timestamp,
+            t."timestamp",
             fa.status
         FROM fraud_alerts fa
         JOIN transactions t ON t.transaction_id = fa.transaction_id
@@ -371,7 +376,7 @@ if lookup_alert:
             fa.status,
             t.transaction_id,
             t.amount,
-            t.timestamp,
+            t."timestamp",
             t.is_fraud,
             u.name  AS user,
             m.name  AS merchant,
